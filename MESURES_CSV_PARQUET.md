@@ -26,7 +26,7 @@ Les quatre requêtes donnent exactement les mêmes effectifs : 17 256 sessions p
   passage 1, et 0,138 s contre 0,005 s au passage 2).
 - **Notre interprétation** un CSV est du texte que DuckDB doit relire et convertir ligne par ligne. Un Parquet stocke les données par colonne, déjà typées et
   compressées. Pour notre requête, DuckDB n'a besoin que de la colonne `prime_id`, donc il lit beaucoup moins de données.
-Dans le cadre de notre porjet, nous gardons  les CSV en Bronze reste logique, car ce sont les données sources. Le résultat final en Gold est déjà publié en Parquet.
+Dans le cadre de notre projet, nous gardons  les CSV en Bronze reste logique, car ce sont les données sources. Le résultat final en Gold est déjà publié en Parquet.
 
 ## Limites de cette mesure
 
@@ -37,3 +37,11 @@ Dans le cadre de notre porjet, nous gardons  les CSV en Bronze reste logique, ca
 - **Une seule requête,** un simple comptage. Une requête avec des jointures pourrait donner un autre écart.
 - **Le transfert depuis S3 et la conversion en Parquet ne sont pas comptés.** En vrai, convertir coûte un peu de
   temps une fois, puis chaque lecture est plus rapide.
+
+## Montée en charge
+
+Nous avons multiplié par 10 le nombre de sessions en direct (2 600 248 octets contre 24 633 420 octets, soit
+environ 9,5 fois plus, car DuckDB réécrit les dates dans un format plus court), puis rejoué le pipeline sans
+changer le SQL. Les votes et les replays ne sont pas multipliés. Le pipeline passe de 0,640 s à 2,040 s (mesure
+`real`, un seul passage). Les résultats du pipeline sur ces données n'ont pas été vérifiés. Preuve :
+`capture/11_mesure_echelle.png`.
